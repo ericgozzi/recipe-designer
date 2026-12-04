@@ -76,7 +76,15 @@ export function scaleFactor() {
 /** Ingredient amount as shown on the canvas and the sheet, scaled to the cook-for servings. */
 export function amountLabel(node) {
   if (node.unit === 'qb') return t('unitQb');
-  return `${formatQuantity((Number(node.qty) || 0) * scaleFactor())} ${node.unit || ''}`.trim();
+  const qty = (Number(node.qty) || 0) * scaleFactor();
+  return `${formatQuantity(qty)} ${unitName(node.unit, qty)}`.trim();
+}
+
+/** A unit as written in the current language ("pcs" → "pz"); metric units stay as they are. */
+export function unitName(unit, qty = 2) {
+  const forms = t('unitNames')?.[unit];
+  if (!forms) return unit || '';
+  return Math.round(qty * 100) / 100 === 1 ? forms[0] : forms[1];
 }
 
 export function nodeLabel(node) {

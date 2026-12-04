@@ -100,6 +100,14 @@ export const I18N = {
     timerLabel: "Timer",
     removeLabel: "Remove",
     unitQb: "to taste",
+    unitNames: {
+      pcs: ["pc", "pcs"],
+      tbsp: ["tbsp", "tbsp"],
+      tsp: ["tsp", "tsp"],
+      cup: ["cup", "cups"],
+      pinch: ["pinch", "pinches"],
+      cloves: ["clove", "cloves"]
+    },
     newRecipe: "New recipe",
     titlePh: "Recipe title",
     createBtn: "Create",
@@ -240,6 +248,14 @@ export const I18N = {
     timerLabel: "Minuteur",
     removeLabel: "Retirer",
     unitQb: "q.s.",
+    unitNames: {
+      pcs: ["pce", "pces"],
+      tbsp: ["c. à s.", "c. à s."],
+      tsp: ["c. à c.", "c. à c."],
+      cup: ["tasse", "tasses"],
+      pinch: ["pincée", "pincées"],
+      cloves: ["gousse", "gousses"]
+    },
     newRecipe: "Nouvelle recette",
     titlePh: "Titre de la recette",
     createBtn: "Créer",
@@ -380,6 +396,14 @@ export const I18N = {
     timerLabel: "Timer",
     removeLabel: "Rimuovi",
     unitQb: "q.b.",
+    unitNames: {
+      pcs: ["pz", "pz"],
+      tbsp: ["cucchiaio", "cucchiai"],
+      tsp: ["cucchiaino", "cucchiaini"],
+      cup: ["tazza", "tazze"],
+      pinch: ["pizzico", "pizzichi"],
+      cloves: ["spicchio", "spicchi"]
+    },
     newRecipe: "Nuova ricetta",
     titlePh: "Titolo della ricetta",
     createBtn: "Crea",
@@ -520,6 +544,14 @@ export const I18N = {
     timerLabel: "Timer",
     removeLabel: "Entfernen",
     unitQb: "n. B.",
+    unitNames: {
+      pcs: ["Stk.", "Stk."],
+      tbsp: ["EL", "EL"],
+      tsp: ["TL", "TL"],
+      cup: ["Tasse", "Tassen"],
+      pinch: ["Prise", "Prisen"],
+      cloves: ["Zehe", "Zehen"]
+    },
     newRecipe: "Neues Rezept",
     titlePh: "Rezepttitel",
     createBtn: "Erstellen",
@@ -660,6 +692,14 @@ export const I18N = {
     timerLabel: "Temporizador",
     removeLabel: "Quitar",
     unitQb: "c.s.",
+    unitNames: {
+      pcs: ["ud.", "uds."],
+      tbsp: ["cda.", "cdas."],
+      tsp: ["cdta.", "cdtas."],
+      cup: ["taza", "tazas"],
+      pinch: ["pizca", "pizcas"],
+      cloves: ["diente", "dientes"]
+    },
     newRecipe: "Nueva receta",
     titlePh: "Título de la receta",
     createBtn: "Crear",
@@ -800,6 +840,14 @@ export const I18N = {
     timerLabel: "タイマー",
     removeLabel: "削除",
     unitQb: "適量",
+    unitNames: {
+      pcs: ["個", "個"],
+      tbsp: ["大さじ", "大さじ"],
+      tsp: ["小さじ", "小さじ"],
+      cup: ["カップ", "カップ"],
+      pinch: ["つまみ", "つまみ"],
+      cloves: ["片", "片"]
+    },
     newRecipe: "新しいレシピ",
     titlePh: "レシピ名",
     createBtn: "作成",
@@ -940,6 +988,14 @@ export const I18N = {
     timerLabel: "Temporizador",
     removeLabel: "Remover",
     unitQb: "q.b.",
+    unitNames: {
+      pcs: ["un.", "un."],
+      tbsp: ["c. sopa", "c. sopa"],
+      tsp: ["c. chá", "c. chá"],
+      cup: ["chávena", "chávenas"],
+      pinch: ["pitada", "pitadas"],
+      cloves: ["dente", "dentes"]
+    },
     newRecipe: "Nova receita",
     titlePh: "Título da receita",
     createBtn: "Criar",
