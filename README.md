@@ -56,7 +56,7 @@ One look tells you what to prep, what runs in parallel, and where it all meets.
 - 🖨️ **Perfect one-page PDFs**: A4 or A5 landscape, always fitted to exactly one page, with a
   true-to-size preview and an ink-saving black & white mode.
 - ✅ **Cook along**: hover a cell to light up everything that feeds it, click to tick it off.
-- 🏷️ **Categories and symbols**: vegan, gluten-free, spicy and more, printed on the card.
+- 🏷️ **Categories and symbols**: what the recipe contains (gluten, dairy, eggs, nuts, meat, alcohol…) and whether it is spicy, printed on the card.
 - 🌍 **7 languages**: English, Français, Italiano, Deutsch, Español, 日本語, Português.
 - 📱 **Desktop, tablet and phone**.
 - 🔒 **Private by design**: no account, no server. Everything is autosaved in your browser,

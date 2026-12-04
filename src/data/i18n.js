@@ -112,18 +112,18 @@ export const I18N = {
     },
     symbolsTitle: "Symbols",
     symbols: {
-      vegan: "Vegan",
-      vegetarian: "Vegetarian",
-      glutenFree: "Gluten-free",
-      lactoseFree: "Lactose-free",
-      spicy: "Spicy",
-      meat: "Meat",
-      pork: "Pork",
-      poultry: "Poultry",
-      fish: "Fish",
-      shellfish: "Shellfish",
+      gluten: "Contains gluten",
+      dairy: "Contains dairy",
+      eggs: "Contains eggs",
       nuts: "Contains nuts",
-      eggs: "Contains eggs"
+      soy: "Contains soy",
+      fish: "Contains fish",
+      shellfish: "Contains shellfish",
+      meat: "Contains meat",
+      pork: "Contains pork",
+      poultry: "Contains poultry",
+      alcohol: "Contains alcohol",
+      spicy: "Spicy"
     }
   },
 
@@ -239,18 +239,18 @@ export const I18N = {
     },
     symbolsTitle: "Symboles",
     symbols: {
-      vegan: "Végétalien",
-      vegetarian: "Végétarien",
-      glutenFree: "Sans gluten",
-      lactoseFree: "Sans lactose",
-      spicy: "Épicé",
-      meat: "Viande",
-      pork: "Porc",
-      poultry: "Volaille",
-      fish: "Poisson",
-      shellfish: "Fruits de mer",
+      gluten: "Contient du gluten",
+      dairy: "Contient des produits laitiers",
+      eggs: "Contient des œufs",
       nuts: "Contient des fruits à coque",
-      eggs: "Contient des œufs"
+      soy: "Contient du soja",
+      fish: "Contient du poisson",
+      shellfish: "Contient des crustacés et mollusques",
+      meat: "Contient de la viande",
+      pork: "Contient du porc",
+      poultry: "Contient de la volaille",
+      alcohol: "Contient de l’alcool",
+      spicy: "Épicé"
     }
   },
 
@@ -366,18 +366,18 @@ export const I18N = {
     },
     symbolsTitle: "Simboli",
     symbols: {
-      vegan: "Vegano",
-      vegetarian: "Vegetariano",
-      glutenFree: "Senza glutine",
-      lactoseFree: "Senza lattosio",
-      spicy: "Piccante",
-      meat: "Carne",
-      pork: "Maiale",
-      poultry: "Pollame",
-      fish: "Pesce",
-      shellfish: "Crostacei e molluschi",
+      gluten: "Contiene glutine",
+      dairy: "Contiene latticini",
+      eggs: "Contiene uova",
       nuts: "Contiene frutta a guscio",
-      eggs: "Contiene uova"
+      soy: "Contiene soia",
+      fish: "Contiene pesce",
+      shellfish: "Contiene crostacei e molluschi",
+      meat: "Contiene carne",
+      pork: "Contiene maiale",
+      poultry: "Contiene pollame",
+      alcohol: "Contiene alcol",
+      spicy: "Piccante"
     }
   },
 
@@ -493,18 +493,18 @@ export const I18N = {
     },
     symbolsTitle: "Symbole",
     symbols: {
-      vegan: "Vegan",
-      vegetarian: "Vegetarisch",
-      glutenFree: "Glutenfrei",
-      lactoseFree: "Laktosefrei",
-      spicy: "Scharf",
-      meat: "Fleisch",
-      pork: "Schwein",
-      poultry: "Geflügel",
-      fish: "Fisch",
-      shellfish: "Meeresfrüchte",
-      nuts: "Enthält Nüsse",
-      eggs: "Enthält Eier"
+      gluten: "Enthält Gluten",
+      dairy: "Enthält Milchprodukte",
+      eggs: "Enthält Eier",
+      nuts: "Enthält Schalenfrüchte",
+      soy: "Enthält Soja",
+      fish: "Enthält Fisch",
+      shellfish: "Enthält Krebs- und Weichtiere",
+      meat: "Enthält Fleisch",
+      pork: "Enthält Schweinefleisch",
+      poultry: "Enthält Geflügel",
+      alcohol: "Enthält Alkohol",
+      spicy: "Scharf"
     }
   },
 
@@ -620,18 +620,18 @@ export const I18N = {
     },
     symbolsTitle: "Símbolos",
     symbols: {
-      vegan: "Vegano",
-      vegetarian: "Vegetariano",
-      glutenFree: "Sin gluten",
-      lactoseFree: "Sin lactosa",
-      spicy: "Picante",
-      meat: "Carne",
-      pork: "Cerdo",
-      poultry: "Aves",
-      fish: "Pescado",
-      shellfish: "Marisco",
-      nuts: "Contiene frutos secos",
-      eggs: "Contiene huevo"
+      gluten: "Contiene gluten",
+      dairy: "Contiene lácteos",
+      eggs: "Contiene huevo",
+      nuts: "Contiene frutos de cáscara",
+      soy: "Contiene soja",
+      fish: "Contiene pescado",
+      shellfish: "Contiene marisco",
+      meat: "Contiene carne",
+      pork: "Contiene cerdo",
+      poultry: "Contiene aves",
+      alcohol: "Contiene alcohol",
+      spicy: "Picante"
     }
   },
 
@@ -747,18 +747,18 @@ export const I18N = {
     },
     symbolsTitle: "マーク",
     symbols: {
-      vegan: "ヴィーガン",
-      vegetarian: "ベジタリアン",
-      glutenFree: "グルテンフリー",
-      lactoseFree: "ラクトースフリー",
-      spicy: "辛口",
-      meat: "肉",
-      pork: "豚肉",
-      poultry: "鶏肉",
-      fish: "魚",
-      shellfish: "甲殻類・貝類",
-      nuts: "ナッツを含む",
-      eggs: "卵を含む"
+      gluten: "小麦（グルテン）を含む",
+      dairy: "乳製品を含む",
+      eggs: "卵を含む",
+      nuts: "ナッツ類を含む",
+      soy: "大豆を含む",
+      fish: "魚を含む",
+      shellfish: "甲殻類・貝類を含む",
+      meat: "肉を含む",
+      pork: "豚肉を含む",
+      poultry: "鶏肉を含む",
+      alcohol: "アルコールを含む",
+      spicy: "辛い"
     }
   },
 
@@ -874,18 +874,18 @@ export const I18N = {
     },
     symbolsTitle: "Símbolos",
     symbols: {
-      vegan: "Vegano",
-      vegetarian: "Vegetariano",
-      glutenFree: "Sem glúten",
-      lactoseFree: "Sem lactose",
-      spicy: "Picante",
-      meat: "Carne",
-      pork: "Porco",
-      poultry: "Aves",
-      fish: "Peixe",
-      shellfish: "Marisco",
-      nuts: "Contém frutos secos",
-      eggs: "Contém ovos"
+      gluten: "Contém glúten",
+      dairy: "Contém laticínios",
+      eggs: "Contém ovos",
+      nuts: "Contém frutos de casca rija",
+      soy: "Contém soja",
+      fish: "Contém peixe",
+      shellfish: "Contém marisco",
+      meat: "Contém carne",
+      pork: "Contém porco",
+      poultry: "Contém aves",
+      alcohol: "Contém álcool",
+      spicy: "Picante"
     }
   }
 };

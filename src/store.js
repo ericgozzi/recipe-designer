@@ -37,7 +37,7 @@ export const state = reactive({
   paperSize: 'A4', // 'A4' | 'A5', always landscape
   monoInk: false, // black & white sheet (preview and PDF)
   completedCells: new Set(),
-  symbols: [], // recipe symbols (vegan, spicy, pork…), see data/symbols.js
+  symbols: [], // what the recipe contains (gluten, eggs, pork…), see data/symbols.js
   category: null, // one of data/categories.js, or null
 });
 
