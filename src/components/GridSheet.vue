@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { state, t, targetServings, toggleCellCompleted, amountLabel, PAPER } from '../store.js';
+import { state, t, targetServings, toggleCellCompleted, amountLabel, PAPER, paperFits, effectivePaper } from '../store.js';
 import { compileGridMatrix } from '../lib/grid.js';
 import { formatQuantity } from '../lib/format.js';
 import PillTag from './PillTag.vue';
@@ -38,15 +38,19 @@ function cellClasses(cell) {
 
 // ---------------------------------------------------------------------------
 // Page fitting. The sheet is laid out at width W/z and drawn with CSS zoom z, so
-// it is exactly W wide on paper; z is the largest value for which the content
-// also fits the page height. The on-screen paper is the same page, scaled by s.
+// it is exactly W wide on paper. z is always TEXT_ZOOM, so every recipe prints
+// with the same text size on A5 and A4; a recipe too big for A5 goes on A4
+// instead of shrinking. Only one too big for A4 too gets a smaller z.
+// The on-screen paper is the same page, scaled by s.
 // ---------------------------------------------------------------------------
 const PX_PER_MM = 96 / 25.4;
-const page = computed(() => PAPER[state.paperSize]);
-const contentPx = computed(() => ({
-  w: (page.value.w - 2 * page.value.margin) * PX_PER_MM,
-  h: (page.value.h - 2 * page.value.margin) * PX_PER_MM,
-}));
+const TEXT_ZOOM = 0.84;
+const boxPx = (size) => {
+  const p = PAPER[size];
+  return { w: (p.w - 2 * p.margin) * PX_PER_MM, h: (p.h - 2 * p.margin) * PX_PER_MM };
+};
+const page = computed(() => PAPER[effectivePaper()]);
+const contentPx = computed(() => boxPx(effectivePaper()));
 
 const fitZ = ref(1);
 const stageWidth = ref(0);
@@ -88,19 +92,22 @@ function applySheetStyle() {
 function measureFit() {
   const sheet = sheetEl.value;
   if (!sheet || !sheet.offsetParent) return; // hidden: keep the last fit
-  const { w, h } = contentPx.value;
   sheet.style.zoom = '1';
-  const fits = (z) => {
+  const fits = (size, z) => {
+    const { w, h } = boxPx(size);
     sheet.style.width = `${w / z}px`;
     return sheet.scrollWidth <= w / z + 1 && sheet.offsetHeight * z <= h;
   };
-  let z = 1.3; // small recipes may grow a little to fill the page
-  if (!fits(z)) {
+  paperFits.A5 = fits('A5', TEXT_ZOOM);
+  paperFits.A4 = fits('A4', TEXT_ZOOM);
+  const size = effectivePaper();
+  let z = TEXT_ZOOM;
+  if (!paperFits[size]) {
     let lo = 0.2;
     let hi = z;
     for (let i = 0; i < 16; i++) {
       const mid = (lo + hi) / 2;
-      if (fits(mid)) lo = mid;
+      if (fits(size, mid)) lo = mid;
       else hi = mid;
     }
     z = lo;

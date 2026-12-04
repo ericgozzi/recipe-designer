@@ -1,6 +1,6 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watchEffect } from 'vue';
-import { state, boot, deleteSelection, clearSelection, exportPayload } from './store.js';
+import { state, effectivePaper, boot, deleteSelection, clearSelection, exportPayload } from './store.js';
 import { downloadFile, slugify } from './lib/format.js';
 import AppHeader from './components/AppHeader.vue';
 import FlowWorkspace from './components/FlowWorkspace.vue';
@@ -29,7 +29,7 @@ watchEffect(() => {
 // Page margins live inside the sheet (so the cream paper reaches the edges).
 watchEffect(() => {
   const el = document.getElementById('dynamic-print-page-style');
-  if (el) el.textContent = `@page { size: ${state.paperSize} landscape; margin: 0; }`;
+  if (el) el.textContent = `@page { size: ${effectivePaper()} landscape; margin: 0; }`;
 });
 
 function isTyping(target) {
