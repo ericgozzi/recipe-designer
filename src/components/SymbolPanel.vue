@@ -1,7 +1,18 @@
 <script setup>
 import { Sparkles } from 'lucide-vue-next';
 import { state, t, toggleSymbol } from '../store.js';
-import { SYMBOLS } from '../data/symbols.js';
+import { SYMBOLS, symbolConflicts } from '../data/symbols.js';
+
+// A diet symbol that something already on rules out (vegan next to eggs) can't be turned on;
+// its tip says what is in the way.
+function blockedBy(key) {
+  return state.symbols.includes(key) ? [] : symbolConflicts(key, state.symbols);
+}
+function tip(key) {
+  const names = t('symbols');
+  const by = blockedBy(key);
+  return by.length ? `${names[key]} · ${t('symbolNotWith')}: ${by.map((k) => names[k]).join(', ')}` : names[key];
+}
 </script>
 
 <template>
@@ -18,10 +29,11 @@ import { SYMBOLS } from '../data/symbols.js';
         type="button"
         role="switch"
         class="cell"
-        :class="[s.tone, { on: state.symbols.includes(s.key) }]"
+        :class="[s.tone, { on: state.symbols.includes(s.key), blocked: blockedBy(s.key).length }]"
         :aria-checked="state.symbols.includes(s.key)"
-        :aria-label="t('symbols')[s.key]"
-        :data-tip="t('symbols')[s.key]"
+        :aria-disabled="blockedBy(s.key).length > 0"
+        :aria-label="tip(s.key)"
+        :data-tip="tip(s.key)"
         @click="toggleSymbol(s.key)"
       >
         <component :is="s.icon" :size="22" :stroke-width="1.75" class="icon" />
@@ -80,6 +92,10 @@ import { SYMBOLS } from '../data/symbols.js';
 }
 .cell.on {
   color: var(--ink);
+}
+.cell.blocked {
+  cursor: not-allowed;
+  opacity: 0.35;
 }
 
 /* The symbol itself is the light: dim when off, lit and glowing when on */
