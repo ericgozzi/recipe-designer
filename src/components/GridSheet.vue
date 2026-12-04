@@ -110,7 +110,7 @@ function measureFit() {
 }
 
 watch(
-  () => [compiled.value, preSteps.value, state.title, state.category, state.symbols.length, yieldNum.value, state.paperSize, state.lang, state.activeTab, state.targetServings],
+  () => [compiled.value, preSteps.value, state.title, state.category, state.symbols.length, yieldNum.value, state.yieldUnit, state.paperSize, state.lang, state.activeTab, state.targetServings],
   () => nextTick(measureFit),
   { flush: 'post' }
 );
@@ -159,7 +159,7 @@ onBeforeUnmount(() => {
           </div>
           <div class="yield">
             <span class="yield-num">{{ yieldNum }}</span>
-            <span class="yield-unit">{{ t('servingsUnit') }}</span>
+            <span class="yield-unit">{{ t('yieldUnits')[state.yieldUnit] }}</span>
           </div>
         </header>
 

@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { Minus, Plus, FileDown, Users, Contrast, RotateCcw } from 'lucide-vue-next';
 import { state, t, setTitle, setCategory, servings, targetServings, scaleFactor, PAPER } from '../store.js';
 import { formatQuantity } from '../lib/format.js';
+import { YIELD_UNITS, COUNT_YIELDS } from '../data/units.js';
 import GridSheet from './GridSheet.vue';
 import CategoryPicker from './CategoryPicker.vue';
 
@@ -18,12 +19,17 @@ const factorLabel = computed(() => formatQuantity(scaleFactor()));
 function normalizeBase() {
   state.baseServings = servings();
 }
+// Servings and pieces are whole numbers stepped by 1. Weights and volumes step by the
+// recipe quantity's order of magnitude (500 g → 100 g, 1.5 l → 1 l, 0.5 l → 0.1 l).
+const isCount = computed(() => COUNT_YIELDS.includes(state.yieldUnit));
+const step = computed(() => (isCount.value ? 1 : 10 ** Math.floor(Math.log10(servings()))));
+const round = (n) => (isCount.value ? Math.round(n) : Math.round(n * 100) / 100);
 function setCookFor(value) {
-  const n = Math.min(200, Math.max(1, Math.round(Number(value)) || servings()));
+  const n = Math.min(100000, Math.max(step.value, round(Number(value)) || servings()));
   state.targetServings = n === servings() ? null : n;
 }
 function stepCookFor(delta) {
-  setCookFor(Math.round(cookFor.value) + delta);
+  setCookFor(round(Math.round(cookFor.value / step.value) * step.value + delta * step.value));
 }
 
 // The browser's print engine produces a crisp vector PDF (and handles every
@@ -53,12 +59,16 @@ function exportPdf() {
             <input
               v-model.number="state.baseServings"
               type="number"
-              min="1"
-              max="200"
+              min="0"
+              max="100000"
+              step="any"
               class="lcd servings-input"
               :aria-label="t('recipeFor')"
               @blur="normalizeBase"
             />
+            <select v-model="state.yieldUnit" class="select unit-select" :aria-label="t('yieldUnitLabel')">
+              <option v-for="u in YIELD_UNITS" :key="u" :value="u">{{ t('yieldUnits')[u].toLowerCase() }}</option>
+            </select>
           </label>
 
           <span class="arrow" aria-hidden="true">→</span>
@@ -66,14 +76,15 @@ function exportPdf() {
           <div class="serv-field" data-tip-pos="bottom" :data-tip="t('cookForHint')">
             <Users :size="16" class="ctl-icon" />
             <span class="field-label">{{ t('cookFor') }}</span>
-            <button type="button" class="knob knob-sm" :disabled="cookFor <= 1" aria-label="−" @click="stepCookFor(-1)">
+            <button type="button" class="knob knob-sm" :disabled="cookFor <= step" aria-label="−" @click="stepCookFor(-1)">
               <Minus :size="12" />
             </button>
             <input
               :value="cookFor"
               type="number"
-              min="1"
-              max="200"
+              min="0"
+              max="100000"
+              step="any"
               class="lcd servings-input"
               :class="{ scaled: isScaled }"
               :aria-label="t('cookFor')"
@@ -199,6 +210,13 @@ function exportPdf() {
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+}
+.unit-select {
+  width: auto;
+  height: 30px;
+  padding-top: 0;
+  padding-bottom: 0;
+  font-size: 12px;
 }
 .servings-input.scaled {
   color: var(--orange-ink);

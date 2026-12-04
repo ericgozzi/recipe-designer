@@ -2,7 +2,8 @@ import { reactive, watch } from 'vue';
 import { I18N } from './data/i18n.js';
 import { PRESETS } from './data/presets.js';
 import { computeAutoLayout } from './lib/grid.js';
-import { SYMBOL_KEYS, PRESET_SYMBOLS } from './data/symbols.js';
+import { SYMBOL_KEYS, PRESET_SYMBOLS, toggledSymbols, sanitizeSymbols } from './data/symbols.js';
+import { YIELD_UNITS } from './data/units.js';
 import { CATEGORY_KEYS, PRESET_CATEGORY } from './data/categories.js';
 import { formatQuantity } from './lib/format.js';
 
@@ -26,6 +27,8 @@ export const state = reactive({
   isCustomModified: false,
   title: '',
   baseServings: 4,
+  // What baseServings counts: servings, pieces, grams, litres… (see data/units.js YIELD_UNITS).
+  yieldUnit: 'servings',
   // Servings the user wants to cook for; null = same as baseServings (no scaling).
   targetServings: null,
   preStartSteps: [],
@@ -37,7 +40,7 @@ export const state = reactive({
   paperSize: 'A4', // 'A4' | 'A5', always landscape
   monoInk: false, // black & white sheet (preview and PDF)
   completedCells: new Set(),
-  symbols: [], // recipe symbols (vegan, spicy, pork…), see data/symbols.js
+  symbols: [], // diet (vegan, vegetarian) and what the recipe contains, see data/symbols.js
   category: null, // one of data/categories.js, or null
 });
 
@@ -151,6 +154,7 @@ export function loadPreset(presetKey, { silent = false, force = false } = {}) {
   state.isCustomModified = false;
   state.title = loc.title;
   state.baseServings = preset.baseServings;
+  state.yieldUnit = 'servings';
   state.preStartSteps = [...loc.preStartSteps];
   state.symbols = [...(PRESET_SYMBOLS[presetKey] || [])];
   state.category = PRESET_CATEGORY[presetKey] || null;
@@ -172,6 +176,7 @@ export function clearRecipe(title = '', category = null) {
   state.isCustomModified = true;
   state.title = title.trim() || 'Untitled Recipe';
   state.baseServings = 4;
+  state.yieldUnit = 'servings';
   state.preStartSteps = [];
   state.symbols = [];
   state.category = CATEGORY_KEYS.includes(category) ? category : null;
@@ -378,9 +383,7 @@ export function setCategory(key) {
 // Symbols don't depend on the language, so toggling them doesn't stop preset re-translation.
 export function toggleSymbol(key) {
   if (!SYMBOL_KEYS.includes(key)) return;
-  state.symbols = state.symbols.includes(key)
-    ? state.symbols.filter((k) => k !== key)
-    : SYMBOL_KEYS.filter((k) => k === key || state.symbols.includes(k)); // keep a stable order
+  state.symbols = toggledSymbols(state.symbols, key);
 }
 
 export function toggleCellCompleted(origId) {
@@ -395,6 +398,7 @@ export function exportPayload() {
   return {
     title: state.title,
     baseServings: servings(),
+    yieldUnit: state.yieldUnit,
     preStartSteps: state.preStartSteps,
     category: state.category,
     symbols: state.symbols,
@@ -463,9 +467,10 @@ function restore(saved) {
   state.isCustomModified = saved.isCustomModified ?? true;
   state.title = typeof saved.title === 'string' ? saved.title : 'Saved Recipe';
   state.baseServings = Number(saved.baseServings) > 0 ? Number(saved.baseServings) : 4;
+  state.yieldUnit = YIELD_UNITS.includes(saved.yieldUnit) ? saved.yieldUnit : 'servings';
   state.preStartSteps = Array.isArray(saved.preStartSteps) ? saved.preStartSteps.map(String) : [];
   state.category = CATEGORY_KEYS.includes(saved.category) ? saved.category : null;
-  state.symbols = Array.isArray(saved.symbols) ? SYMBOL_KEYS.filter((k) => saved.symbols.includes(k)) : [];
+  state.symbols = Array.isArray(saved.symbols) ? sanitizeSymbols(saved.symbols) : [];
   resetView(nodes, sanitizeEdges(saved.edges, nodes));
   if (Number(saved.targetServings) > 0) state.targetServings = Number(saved.targetServings);
   // Older saves stored a 0.5× / 1× / 2× multiplier instead.
