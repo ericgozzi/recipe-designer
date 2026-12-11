@@ -55,6 +55,8 @@ One look tells you what to prep, what runs in parallel, and where it all meets.
   you're cooking for; every amount rescales instantly.
 - 🖨️ **Perfect one-page PDFs**: A4 or A5 landscape, always fitted to exactly one page, with a
   true-to-size preview and an ink-saving black & white mode.
+  On A4 the title runs up the left edge, so an A4 sheet turned into a folder shows its title
+  exactly where an A5 card does.
 - ✅ **Cook along**: hover a cell to light up everything that feeds it, click to tick it off.
 - 🏷️ **Categories and symbols**: what the recipe contains (gluten, dairy, eggs, nuts, meat, alcohol…) and whether it is spicy, printed on the card.
 - 🌍 **7 languages**: English, Français, Italiano, Deutsch, Español, 日本語, Português.

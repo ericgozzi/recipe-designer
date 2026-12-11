@@ -9,6 +9,7 @@ import {
   state,
   t,
   nodeLabel,
+  unitName,
   updateNodeField,
   toggleNodeTag,
   removeNodeTag,
@@ -128,7 +129,7 @@ function submitTag() {
           <label class="field">
             <span class="label">{{ t('fieldUnit') }}</span>
             <select v-model="unit" class="select">
-              <option v-for="u in unitOptions" :key="u" :value="u">{{ u === 'qb' ? t('unitQb') : u }}</option>
+              <option v-for="u in unitOptions" :key="u" :value="u">{{ u === 'qb' ? t('unitQb') : unitName(u) }}</option>
             </select>
           </label>
         </div>

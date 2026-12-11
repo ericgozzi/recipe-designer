@@ -37,7 +37,9 @@ export const state = reactive({
   selectedNodeId: null,
   selectedEdgeId: null,
   zoom: 1,
-  paperSize: 'A4', // 'A4' | 'A5', always landscape
+  // 'auto' | 'A4' | 'A5', always landscape. Auto prints on A5 when the recipe fits at the
+  // standard text size, otherwise on A4; see effectivePaper().
+  paperSize: 'auto',
   monoInk: false, // black & white sheet (preview and PDF)
   completedCells: new Set(),
   symbols: [], // diet (vegan, vegetarian) and what the recipe contains, see data/symbols.js
@@ -46,9 +48,19 @@ export const state = reactive({
 
 export const toasts = reactive([]);
 
+// Whether the current recipe fits each paper at the standard text size (measured by GridSheet).
+export const paperFits = reactive({ A5: true, A4: true });
+
+/** The paper the sheet is printed on: the chosen one, or A5/A4 for auto. A5 that can't hold
+ * the recipe at the standard text size falls back to A4, so text never shrinks. */
+export function effectivePaper() {
+  if (state.paperSize === 'A4') return 'A4';
+  return paperFits.A5 ? 'A5' : 'A4';
+}
+
 // Landscape page geometry in millimetres; margin is applied inside the page.
 export const PAPER = {
-  A4: { w: 297, h: 210, margin: 10 },
+  A4: { w: 297, h: 210, margin: 7 }, // same margin as A5, so the side title lines up with the A5 title
   A5: { w: 210, h: 148, margin: 7 },
 };
 
@@ -76,7 +88,15 @@ export function scaleFactor() {
 /** Ingredient amount as shown on the canvas and the sheet, scaled to the cook-for servings. */
 export function amountLabel(node) {
   if (node.unit === 'qb') return t('unitQb');
-  return `${formatQuantity((Number(node.qty) || 0) * scaleFactor())} ${node.unit || ''}`.trim();
+  const qty = (Number(node.qty) || 0) * scaleFactor();
+  return `${formatQuantity(qty)} ${unitName(node.unit, qty)}`.trim();
+}
+
+/** A unit as written in the current language ("pcs" → "pz"); metric units stay as they are. */
+export function unitName(unit, qty = 2) {
+  const forms = t('unitNames')?.[unit];
+  if (!forms) return unit || '';
+  return Math.round(qty * 100) / 100 === 1 ? forms[0] : forms[1];
 }
 
 export function nodeLabel(node) {
@@ -475,7 +495,7 @@ function restore(saved) {
   if (Number(saved.targetServings) > 0) state.targetServings = Number(saved.targetServings);
   // Older saves stored a 0.5× / 1× / 2× multiplier instead.
   else if ([0.5, 2].includes(saved.yieldMultiplier)) state.targetServings = servings() * saved.yieldMultiplier;
-  if (PAPER[saved.paperSize]) state.paperSize = saved.paperSize;
+  if (PAPER[saved.paperSize] || saved.paperSize === 'auto') state.paperSize = saved.paperSize;
   if (typeof saved.monoInk === 'boolean') state.monoInk = saved.monoInk;
 }
 

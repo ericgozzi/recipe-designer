@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { Minus, Plus, FileDown, Users, Contrast, RotateCcw } from 'lucide-vue-next';
-import { state, t, setTitle, setCategory, servings, targetServings, scaleFactor, PAPER } from '../store.js';
+import { state, t, setTitle, setCategory, servings, targetServings, scaleFactor, PAPER, paperFits, effectivePaper } from '../store.js';
 import { formatQuantity } from '../lib/format.js';
 import { YIELD_UNITS, COUNT_YIELDS } from '../data/units.js';
 import GridSheet from './GridSheet.vue';
@@ -110,11 +110,21 @@ function exportPdf() {
       <div class="group">
         <div class="segmented">
           <button
-            v-for="size in Object.keys(PAPER)"
+            type="button"
+            :class="{ active: state.paperSize === 'auto' }"
+            data-tip-pos="bottom" :data-tip="t('paperAutoHint')"
+            @click="state.paperSize = 'auto'"
+          >
+            {{ t('paperAuto') }}<span v-if="state.paperSize === 'auto'" class="paper-picked">· {{ effectivePaper() }}</span>
+          </button>
+          <button
+            v-for="size in ['A5', 'A4']"
             :key="size"
             type="button"
             :class="{ active: state.paperSize === size }"
-            data-tip-pos="bottom" :data-tip="`${t('paper')} ${PAPER[size].w} × ${PAPER[size].h} mm`"
+            :disabled="!paperFits[size] && size === 'A5'"
+            data-tip-pos="bottom"
+            :data-tip="!paperFits[size] && size === 'A5' ? t('paperTooBig') : `${t('paper')} ${PAPER[size].w} × ${PAPER[size].h} mm`"
             @click="state.paperSize = size"
           >
             {{ size }}
@@ -249,6 +259,14 @@ function exportPdf() {
 }
 .segmented {
   height: 36px;
+}
+.segmented button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.paper-picked {
+  margin-left: 4px;
+  opacity: 0.6;
 }
 .toggle {
   display: flex;
