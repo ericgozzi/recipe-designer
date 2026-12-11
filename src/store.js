@@ -60,7 +60,7 @@ export function effectivePaper() {
 
 // Landscape page geometry in millimetres; margin is applied inside the page.
 export const PAPER = {
-  A4: { w: 297, h: 210, margin: 10 },
+  A4: { w: 297, h: 210, margin: 7 }, // same margin as A5, so the side title lines up with the A5 title
   A5: { w: 210, h: 148, margin: 7 },
 };
 

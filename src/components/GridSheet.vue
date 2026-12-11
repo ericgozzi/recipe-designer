@@ -42,15 +42,30 @@ function cellClasses(cell) {
 // with the same text size on A5 and A4; a recipe too big for A5 goes on A4
 // instead of shrinking. Only one too big for A4 too gets a smaller z.
 // The on-screen paper is the same page, scaled by s.
+//
+// The head (category, title, symbols, yield) sits outside the sheet and is always
+// drawn at TEXT_ZOOM and HEAD_LEN long. On A5 it runs along the top; on A4 it runs
+// up the left edge, reading bottom to top. Turn the A4 sheet clockwise into a folder
+// and its head lands where the A5 head is, at the same size.
 // ---------------------------------------------------------------------------
 const PX_PER_MM = 96 / 25.4;
 const TEXT_ZOOM = 0.84;
+const HEAD_LEN = (PAPER.A5.w - 2 * PAPER.A5.margin) * PX_PER_MM; // = A4 height inside margins
+const SIDE_GAP_MM = 4; // between the A4 side head and the grid
 const boxPx = (size) => {
   const p = PAPER[size];
   return { w: (p.w - 2 * p.margin) * PX_PER_MM, h: (p.h - 2 * p.margin) * PX_PER_MM };
 };
 const page = computed(() => PAPER[effectivePaper()]);
-const contentPx = computed(() => boxPx(effectivePaper()));
+const sideHead = computed(() => effectivePaper() === 'A4');
+
+const headEl = ref(null);
+const headPx = ref(0); // the head's thickness on paper, in px: its height on A5, its width on A4
+// The box the sheet itself fills on a given paper, once the head has taken its part.
+const sheetBox = (size) => {
+  const { w, h } = boxPx(size);
+  return size === 'A4' ? { w: w - headPx.value - SIDE_GAP_MM * PX_PER_MM, h } : { w, h: h - headPx.value };
+};
 
 const fitZ = ref(1);
 const stageWidth = ref(0);
@@ -75,26 +90,35 @@ const paperStyle = computed(() => {
     width: `${p.w * PX_PER_MM * s}px`,
     height: `${p.h * PX_PER_MM * s}px`,
     padding: `${p.margin * PX_PER_MM * s}px`,
+    gap: sideHead.value ? `${SIDE_GAP_MM * PX_PER_MM * s}px` : '0px',
     '--page-w': `${p.w}mm`,
     '--page-h': `${p.h}mm`,
     '--page-m': `${p.margin}mm`,
+    '--side-gap': sideHead.value ? `${SIDE_GAP_MM}mm` : '0mm',
     '--print-zoom': String(fitZ.value * 0.985),
+    '--head-print-zoom': String(TEXT_ZOOM * 0.985),
   };
 });
 
 function applySheetStyle() {
   const sheet = sheetEl.value;
   if (!sheet) return;
-  sheet.style.width = `${contentPx.value.w / fitZ.value}px`;
+  sheet.style.width = `${sheetBox(effectivePaper()).w / fitZ.value}px`;
   sheet.style.zoom = String(fitZ.value * displayScale.value);
+  if (headEl.value) headEl.value.style.zoom = String(TEXT_ZOOM * displayScale.value);
 }
 
 function measureFit() {
   const sheet = sheetEl.value;
-  if (!sheet || !sheet.offsetParent) return; // hidden: keep the last fit
+  const head = headEl.value;
+  if (!sheet || !head || !sheet.offsetParent) return; // hidden: keep the last fit
+  // The head is laid out the same way on both papers (only turned on A4), so its
+  // thickness is the same whichever way it is drawn right now.
+  head.style.zoom = '1';
+  headPx.value = (sideHead.value ? head.offsetWidth : head.offsetHeight) * TEXT_ZOOM;
   sheet.style.zoom = '1';
   const fits = (size, z) => {
-    const { w, h } = boxPx(size);
+    const { w, h } = sheetBox(size);
     sheet.style.width = `${w / z}px`;
     return sheet.scrollWidth <= w / z + 1 && sheet.offsetHeight * z <= h;
   };
@@ -148,28 +172,28 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="stageEl" class="paper-stage">
-    <div class="paper" :class="{ mono: state.monoInk }" :style="paperStyle">
-      <article ref="sheetEl" class="sheet" @mouseleave="hovered = null">
-        <header class="sheet-head">
-          <div class="head-col">
-          <div v-if="category" class="sheet-category">
-            <component :is="category.icon" :size="12" :stroke-width="2" />{{ t('categories')[category.key] }}
-          </div>
-          <div class="head-main">
-            <h2 class="sheet-title">{{ state.title.trim() || 'Untitled Recipe' }}</h2>
-            <ul v-if="activeSymbols.length" class="sheet-symbols">
-              <li v-for="s in activeSymbols" :key="s.key" :class="s.tone" :data-tip="t('symbols')[s.key]">
-                <component :is="s.icon" :size="14" :stroke-width="1.75" />
-              </li>
-            </ul>
-          </div>
-          </div>
-          <div class="yield">
-            <span class="yield-num">{{ yieldNum }}</span>
-            <span class="yield-unit">{{ t('yieldUnits')[state.yieldUnit] }}</span>
-          </div>
-        </header>
+    <div class="paper" :class="{ mono: state.monoInk, 'side-head': sideHead }" :style="paperStyle">
+      <header ref="headEl" class="sheet-head" :style="{ inlineSize: `${HEAD_LEN / TEXT_ZOOM}px` }">
+        <div class="head-col">
+        <div v-if="category" class="sheet-category">
+          <component :is="category.icon" :size="12" :stroke-width="2" />{{ t('categories')[category.key] }}
+        </div>
+        <div class="head-main">
+          <h2 class="sheet-title">{{ state.title.trim() || 'Untitled Recipe' }}</h2>
+          <ul v-if="activeSymbols.length" class="sheet-symbols">
+            <li v-for="s in activeSymbols" :key="s.key" :class="s.tone" :data-tip="t('symbols')[s.key]">
+              <component :is="s.icon" :size="14" :stroke-width="1.75" />
+            </li>
+          </ul>
+        </div>
+        </div>
+        <div class="yield">
+          <span class="yield-num">{{ yieldNum }}</span>
+          <span class="yield-unit">{{ t('yieldUnits')[state.yieldUnit] }}</span>
+        </div>
+      </header>
 
+      <article ref="sheetEl" class="sheet" @mouseleave="hovered = null">
         <section v-if="preSteps.length" class="prestart">
           <span class="prestart-label">{{ t('sheetBefore') }}</span>
           <ol class="prestart-list">
@@ -192,7 +216,7 @@ onBeforeUnmount(() => {
                 :key="cell.key"
                 :rowspan="cell.rowspan > 1 ? cell.rowspan : undefined"
                 :colspan="cell.colspan > 1 ? cell.colspan : undefined"
-                :class="cellClasses(cell)"
+                :class="[cellClasses(cell), { 'cell-bottom': r + (cell.rowspan || 1) === compiled.rows.length }]"
                 @mouseenter="cell.kind === 'node' ? (hovered = cell.node.origId) : null"
                 @click="cell.kind === 'node' && toggleCellCompleted(cell.node.origId)"
               >
@@ -255,6 +279,9 @@ onBeforeUnmount(() => {
   overflow: hidden;
   box-shadow: 0 1px 2px rgba(60, 50, 30, 0.08), 0 14px 30px -10px rgba(80, 70, 50, 0.3), -8px -8px 20px rgba(255, 255, 255, 0.8);
   color: var(--sheet-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
@@ -271,17 +298,37 @@ onBeforeUnmount(() => {
 }
 .sheet {
   display: block;
+  flex: none;
   transform-origin: 0 0;
 }
 
-/* ---------- Head: menu-card title ---------- */
+/* ---------- Head: menu-card title ----------
+   Written with logical properties (block = across the head, inline = along it), so
+   the same rules draw it along the top on A5 and up the left edge on A4. */
 .sheet-head {
   display: flex;
+  flex: none;
+  box-sizing: border-box;
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  padding-bottom: 12px;
-  border-bottom: 1.5px solid var(--sheet-ink);
+  padding-block-end: 12px;
+  border-block-end: 1.5px solid var(--sheet-ink);
+}
+/* A4: the head is turned to read bottom to top, its rule facing the grid. Pictures
+   don't turn with the writing mode, so they are turned by hand. */
+.side-head {
+  flex-direction: row;
+}
+.side-head .sheet-head {
+  writing-mode: sideways-lr;
+  align-self: flex-end;
+}
+.side-head .sheet-head :deep(svg) {
+  transform: rotate(-90deg);
+}
+.side-head .sheet-head + .sheet .grid-table thead th {
+  border-top: 1.5px solid var(--sheet-ink);
 }
 .head-col {
   min-width: 0;
@@ -290,7 +337,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 7px;
-  margin-bottom: 6px;
+  margin-block-end: 6px;
   font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.22em;
@@ -348,7 +395,7 @@ onBeforeUnmount(() => {
   line-height: 0.9;
 }
 .yield-unit {
-  margin-top: 3px;
+  margin-block-start: 3px;
   font-family: var(--font-mono);
   font-size: 8.5px;
   letter-spacing: 0.2em;
@@ -393,10 +440,6 @@ onBeforeUnmount(() => {
   width: 100%;
   border-collapse: collapse;
 }
-.prestart + .grid-table,
-.sheet-head + .grid-table {
-  margin-top: 0;
-}
 .grid-table th,
 .grid-table td {
   border: 1px solid var(--sheet-rule);
@@ -409,7 +452,9 @@ onBeforeUnmount(() => {
 .grid-table tr > :last-child {
   border-right: none;
 }
-.grid-table tbody tr:last-child td {
+/* Every cell that reaches the bottom, not only the last row's: a cell spanning down
+   from an earlier row (often the finished dish) ends on the last line too. */
+.grid-table td.cell-bottom {
   border-bottom: 1.5px solid var(--sheet-ink);
 }
 .grid-table thead th {
@@ -424,7 +469,7 @@ onBeforeUnmount(() => {
   text-align: left;
   color: rgba(34, 32, 28, 0.65);
 }
-.sheet-head + .grid-table thead th {
+.grid-table:first-child thead th {
   border-top: none;
 }
 
@@ -572,8 +617,14 @@ onBeforeUnmount(() => {
     break-after: avoid;
     break-inside: avoid;
   }
+  .paper {
+    gap: var(--side-gap) !important;
+  }
   .sheet {
     zoom: var(--print-zoom) !important;
+  }
+  .sheet-head {
+    zoom: var(--head-print-zoom) !important;
   }
   .lineage-dim {
     opacity: 1;
